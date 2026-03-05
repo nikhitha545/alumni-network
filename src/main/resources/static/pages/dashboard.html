@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard | JNTUA CEK Alumni Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="..../styles.css">
+  <style>
+    .dashboard-body {
+      background: radial-gradient(circle at top left, #0d1225, #05060b);
+      min-height: 100vh;
+      color: #f5f5ff;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .dash-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(11, 16, 32, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dash-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #111;
+      overflow: hidden;
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f5f5ff;
+    }
+
+    .dash-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .student-name {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #d6d6ff;
+      cursor: pointer;
+    }
+
+    .logout-btn {
+      background: rgba(255, 122, 122, 0.15);
+      border: 1.5px solid rgba(255, 122, 122, 0.4);
+      color: #ff7a7a;
+      padding: 0.65rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .home-btn {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #f5f5ff;
+      padding: 0.65rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .dashboard-wrapper {
+      padding-top: 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .dash-main {
+      padding: 2rem 0;
+    }
+
+    .dash-connections-card {
+      background: rgba(10, 12, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(20px);
+    }
+
+    .connections-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1rem 0 1.5rem 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.6rem 1.2rem;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #d6d6ff;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      color: #111;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .connections-list {
+      display: grid;
+      gap: 1rem;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .connection-item {
+      background: rgba(15, 20, 40, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .connection-meta {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .dash-hero-card {
+      background: rgba(10, 12, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 2.5rem;
+      margin-bottom: 3rem;
+      backdrop-filter: blur(20px);
+    }
+
+    .primary-btn.big {
+      padding: 1.1rem 2.5rem;
+      font-size: 1.05rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      color: #111;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .recs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .alumni-card {
+      background: rgba(10, 12, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(20px);
+    }
+
+    .ghost-btn.small {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #f5f5ff;
+      padding: 0.55rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      position: relative;
+    }
+
+    .primary-btn.small {
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      color: #111;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .status-badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .status-accepted {
+      background: rgba(22, 163, 74, 0.2);
+      color: #16a34a;
+      border: 1px solid rgba(22, 163, 74, 0.3);
+    }
+
+    .status-rejected {
+      background: rgba(220, 38, 38, 0.2);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: linear-gradient(135deg, #ff4444, #ff7a7a);
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .loading-text, .empty-state {
+      text-align: center;
+      color: #9999bb;
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body class="dashboard-body">
+  <header class="dash-header">
+    <div class="dash-left" onclick="window.location.href='/'">
+      <span class="logo-mark"><img src="/images/logo.png" alt="CEK Logo"></span>
+      <span class="logo-text">JNTUA CEK Alumni Network</span>
+    </div>
+    <div class="dash-right">
+      <span id="studentNameLabel" class="student-name">Hi, Student 👋</span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+      <button class="home-btn" onclick="window.location.href='/'">🏠 Home</button>
+    </div>
+  </header>
+
+  <div class="dashboard-wrapper">
+    <main class="dash-main">
+      <section class="dash-connections-card">
+        <h2>📋 My Connection Requests</h2>
+        <p style="margin-bottom: 0.5rem; color: #d6d6ff; font-size: 0.95rem;">Track all your sent connection requests and their status</p>
+        
+        <div class="connections-tabs">
+          <button class="tab-btn active" data-filter="all">All</button>
+          <button class="tab-btn" data-filter="Pending">Pending</button>
+          <button class="tab-btn" data-filter="Accepted">Accepted</button>
+          <button class="tab-btn" data-filter="Rejected">Rejected</button>
+        </div>
+
+        <div id="connectionsContainer" class="connections-list">
+          <p class="loading-text">Loading your connections...</p>
+        </div>
+      </section>
+
+      <section class="dash-hero-card">
+        <h2>Welcome to your mentor space ✨</h2>
+        <p>Based on your skills and interests, we'll recommend the best alumni for you.</p>
+        <button id="getRecsBtn" class="primary-btn big">Get Alumni Recommendations 🚀</button>
+        <p id="statusMessage" class="message"></p>
+      </section>
+
+      <section class="dash-recs">
+        <h3>Recommended Alumni</h3>
+        <div id="recsContainer" class="recs-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const studentId = localStorage.getItem("student_id");
+    const studentName = localStorage.getItem("student_name");
+
+    if (studentName) {
+      document.getElementById("studentNameLabel").textContent = `Hi, ${studentName} 👋`;
+    }
+
+    if (!studentId) {
+      alert("Please login first.");
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (confirm("Are you sure you want to logout?")) {
+        localStorage.clear();
+        window.location.href = "/";
+      }
+    });
+
+    async function loadMyConnections() {
+      const connectionsContainer = document.getElementById("connectionsContainer");
+      
+      try {
+        const resp = await fetch(`/connect/student/${studentId}`);
+        const connections = await resp.json();
+
+        if (!Array.isArray(connections) || connections.length === 0) {
+          connectionsContainer.innerHTML = '<p class="empty-state">📭 No connection requests yet.</p>';
+          return;
+        }
+
+        const connectionsWithNames = await Promise.all(
+          connections.map(async (conn) => {
+            try {
+              const alumniResp = await fetch(`/alumni/${conn.alumni_id}`);
+              const alumni = await alumniResp.json();
+              return { ...conn, alumni_name: alumni.name };
+            } catch (err) {
+              return { ...conn, alumni_name: `Alumni ${conn.alumni_id}` };
+            }
+          })
+        );
+
+        window.allConnections = connectionsWithNames;
+        renderConnections(connectionsWithNames);
+
+      } catch (err) {
+        console.error("Error loading connections:", err);
+        connectionsContainer.innerHTML = '<p class="empty-state" style="color: #ff7a7a;">⚠️ Error loading connections.</p>';
+      }
+    }
+
+    function renderConnections(connections) {
+      const connectionsContainer = document.getElementById("connectionsContainer");
+      
+      if (connections.length === 0) {
+        connectionsContainer.innerHTML = '<p class="empty-state">No matching connections for this filter</p>';
+        return;
+      }
+
+      connectionsContainer.innerHTML = connections.map(conn => `
+        <div class="connection-item">
+          <div class="connection-info">
+            <h4>${conn.alumni_name}</h4>
+            <p>📅 Requested: ${new Date(conn.created_at).toLocaleDateString()}</p>
+          </div>
+          <div class="connection-meta">
+            <span class="status-badge status-${conn.status.toLowerCase()}">${conn.status}</span>
+            ${conn.status === 'Accepted' ? `<button class="ghost-btn small" onclick="openChat('${conn.alumni_id}', '${conn.alumni_name}')">💬 Chat</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.classList.contains('tab-btn')) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        e.target.classList.add('active');
+
+        const filter = e.target.dataset.filter;
+        
+        if (filter === 'all') {
+          renderConnections(window.allConnections || []);
+        } else {
+          const filtered = (window.allConnections || []).filter(c => c.status === filter);
+          renderConnections(filtered);
+        }
+      }
+    });
+
+    function openChat(alumniId, alumniName) {
+      localStorage.setItem("chat_alumni_id", alumniId);
+      localStorage.setItem("chat_alumni_name", alumniName);
+      window.location.href = "student_chat_new.html";
+    }
+
+    loadMyConnections();
+
+    document.getElementById("getRecsBtn").addEventListener("click", async () => {
+      const statusMessage = document.getElementById("statusMessage");
+      const recsContainer = document.getElementById("recsContainer");
+      const getRecsBtn = document.getElementById("getRecsBtn");
+
+      getRecsBtn.disabled = true;
+      getRecsBtn.textContent = "Loading...";
+      statusMessage.textContent = "🔍 Fetching recommendations...";
+
+      try {
+        const response = await fetch(`/recommend/student/${studentId}?top_k=6`);
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+          statusMessage.textContent = "⚠️ No recommendations available.";
+          getRecsBtn.disabled = false;
+          getRecsBtn.textContent = "Get Alumni Recommendations 🚀";
+          return;
+        }
+
+        statusMessage.textContent = `✅ Showing ${data.length} recommended alumni`;
+        getRecsBtn.disabled = false;
+        getRecsBtn.textContent = "Refresh Recommendations";
+
+        recsContainer.innerHTML = data.map(alum => `
+          <div class="alumni-card">
+            <h4>${alum.name}</h4>
+            <p>${alum.current_role || "Role not specified"} @ ${alum.company || "Unknown"}</p>
+            <p><strong>Skills:</strong> ${alum.skills || "N/A"}</p>
+            <div style="margin-top:12px; display:flex; gap:8px;">
+              <button class="primary-btn small" onclick="connectToAlumni('${alum.id}', '${alum.name}')">🤝 Connect</button>
+              <button class="ghost-btn small" onclick="openChatWithAlumni('${alum.id}', '${alum.name}')" style="display:none;">💬 Chat</button>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error("Error getting recommendations:", err);
+        statusMessage.textContent = "❌ Error contacting backend.";
+        getRecsBtn.disabled = false;
+        getRecsBtn.textContent = "Get Alumni Recommendations 🚀";
+      }
+    });
+
+    async function connectToAlumni(alumniId, alumniName) {
+      try {
+        const resp = await fetch("/connect/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            student_id: studentId,
+            alumni_id: alumniId
+          })
+        });
+
+        if (resp.ok) {
+          alert(`✅ Connection request sent to ${alumniName}!`);
+          loadMyConnections();
+        } else {
+          alert("Failed to send request.");
+        }
+      } catch (err) {
+        console.error("Error sending connection request:", err);
+        alert("❌ Error sending request.");
+      }
+    }
+
+    function openChatWithAlumni(alumniId, alumniName) {
+      localStorage.setItem("chat_alumni_id", alumniId);
+      localStorage.setItem("chat_alumni_name", alumniName);
+      window.location.href = "student_chat_new.html";
+    }
+  </script>
+</body>
+</html>

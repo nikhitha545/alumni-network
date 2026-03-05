@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Alumni Dashboard | JNTUA CEK Alumni Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="..../styles.css">
+  <style>
+    .dashboard-body {
+      background: radial-gradient(circle at top left, #0d1225, #05060b);
+      min-height: 100vh;
+      color: #f5f5ff;
+      font-family: "Poppins", sans-serif;
+    }
+
+    .dash-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(11, 16, 32, 0.95);
+      backdrop-filter: blur(20px);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dash-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #111;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .logo-text {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #f5f5ff;
+    }
+
+    .dash-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .alumni-name {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #d6d6ff;
+    }
+
+    .logout-btn {
+      background: rgba(255, 122, 122, 0.15);
+      border: 1.5px solid rgba(255, 122, 122, 0.4);
+      color: #ff7a7a;
+      padding: 0.65rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 122, 122, 0.3);
+      border-color: #ff7a7a;
+      transform: translateY(-2px);
+    }
+
+    .profile-btn {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      color: #f5f5ff;
+      padding: 0.65rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .profile-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #ffcc70;
+      color: #ffcc70;
+      transform: translateY(-2px);
+    }
+
+    .dashboard-wrapper {
+      padding-top: 80px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .dash-main {
+      padding: 2rem 0;
+    }
+
+    .requests-card {
+      background: rgba(10, 12, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .requests-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .requests-list {
+      display: grid;
+      gap: 1rem;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .request-item {
+      background: rgba(15, 20, 40, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .request-item:hover {
+      border-color: rgba(255, 204, 112, 0.3);
+      transform: translateX(5px);
+    }
+
+    .request-info h4 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.15rem;
+    }
+
+    .request-info p {
+      margin: 0.2rem 0;
+      font-size: 0.9rem;
+      color: #b8b8d6;
+    }
+
+    .request-actions {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .accept-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .accept-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .reject-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1.5px solid rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .reject-btn:hover {
+      background: rgba(239, 68, 68, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .chat-btn {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .chat-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+    }
+
+    .status-badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 15px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .status-accepted {
+      background: rgba(22, 163, 74, 0.2);
+      color: #16a34a;
+      border: 1px solid rgba(22, 163, 74, 0.3);
+    }
+
+    .status-rejected {
+      background: rgba(220, 38, 38, 0.2);
+      color: #dc2626;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    .loading-text, .empty-state {
+      text-align: center;
+      color: #9999bb;
+      padding: 2rem;
+      font-size: 0.95rem;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: linear-gradient(135deg, #ff4444, #ff7a7a);
+      color: white;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(255, 68, 68, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .chat-btn {
+      position: relative;
+    }
+  </style>
+</head>
+<body class="dashboard-body">
+  <header class="dash-header">
+    <div class="dash-left" onclick="window.location.href='../index.html'">
+      <span class="logo-mark"><img src="/images/logo.png" alt="CEK Logo"></span>
+      <span class="logo-text">JNTUA CEK Alumni Network</span>
+    </div>
+    <div class="dash-right">
+      <span id="alumniNameLabel" class="alumni-name">Hi, Alumni 👋</span>
+      <span class="profile-pic-nav" id="profilePicNav" onclick="window.location.href='alumni_profile.html'" title="View Profile" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #ff7a7a, #ffcc70); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; font-weight: 700; color: #111; position: relative;">MB<span class="notification-badge" id="headerNotifBadge" style="display: none;">0</span></span>
+      <button id="logoutBtn" class="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <div class="dashboard-wrapper">
+    <main class="dash-main">
+      <!-- WELCOME SECTION -->
+      <section class="requests-card" style="margin-bottom: 2rem;">
+        <h2>🎓 Welcome to Your Alumni Dashboard</h2>
+        <p style="color: #d6d6ff; margin-bottom: 1.5rem; line-height: 1.6;">
+          Thank you for being part of JNTUA CEK Alumni Network! Your experience and guidance can make a real difference in students' careers. Review connection requests below and start mentoring the next generation of professionals.
+        </p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+          <div style="background: rgba(255, 122, 122, 0.1); border: 1px solid rgba(255, 122, 122, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">👥</div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: #ffcc70;" id="totalRequests">0</div>
+            <div style="font-size: 0.85rem; color: #d6d6ff;">Total Requests</div>
+          </div>
+          <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">✅</div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: #16a34a;" id="acceptedCount">0</div>
+            <div style="font-size: 0.85rem; color: #d6d6ff;">Accepted</div>
+          </div>
+          <div style="background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; padding: 1.5rem; text-align: center;">
+            <div style="font-size: 2rem; margin-bottom: 0.5rem;">⏳</div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: #fbbf24;" id="pendingCount">0</div>
+            <div style="font-size: 0.85rem; color: #d6d6ff;">Pending</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="requests-card">
+        <h2>📋 Connection Requests</h2>
+        <p style="margin-bottom: 1.5rem; color: #d6d6ff; font-size: 0.95rem;">
+          Manage connection requests from students who want to connect with you
+        </p>
+        
+        <div id="requestsContainer" class="requests-list">
+          <p class="loading-text">Loading connection requests...</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const alumniId = localStorage.getItem("alumni_id");
+    const alumniName = localStorage.getItem("alumni_name");
+
+    const nameLabel = document.getElementById("alumniNameLabel");
+    if (alumniName) {
+      nameLabel.textContent = `Hi, ${alumniName} 👋`;
+    }
+
+    if (!alumniId) {
+      alert("Please login first.");
+      window.location.href = "alumni_login.html";
+    }
+
+    // Load alumni profile pic
+    fetch(`${window.location.origin}/alumni/${alumniId}`)
+      .then(res => res.json())
+      .then(alumni => {
+        const navAvatar = document.getElementById('profilePicNav');
+        if (alumni.profile_pic) {
+          navAvatar.innerHTML = `<img src="${alumni.profile_pic}" alt="${alumni.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+        } else {
+          navAvatar.textContent = alumni.name.charAt(0).toUpperCase();
+        }
+      })
+      .catch(err => console.log('Could not load profile pic'));
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      if (confirm("Are you sure you want to logout?")) {
+        localStorage.clear();
+        window.location.href = "../index.html";
+      }
+    });
+
+    async function loadConnectionRequests() {
+      const requestsContainer = document.getElementById("requestsContainer");
+      
+      try {
+        const resp = await fetch(`${window.location.origin}/connect/alumni/${alumniId}`);
+        
+        if (!resp.ok) {
+          throw new Error('Failed to load requests');
+        }
+
+        const requests = await resp.json();
+        console.log("Alumni requests:", requests);
+
+        if (!Array.isArray(requests) || requests.length === 0) {
+          requestsContainer.innerHTML = '<p class="empty-state">📭 No connection requests yet.</p>';
+          updateStats(0, 0, 0);
+          return;
+        }
+
+        // Update stats
+        const total = requests.length;
+        const accepted = requests.filter(r => r.status === 'Accepted').length;
+        const pending = requests.filter(r => r.status === 'Pending').length;
+        updateStats(total, accepted, pending);
+
+        requestsContainer.innerHTML = requests.map(req => `
+          <div class="request-item">
+            <div class="request-info">
+              <h4>Student ID: ${req.student_id}</h4>
+              <p>📅 Requested: ${new Date(req.created_at).toLocaleDateString('en-US', { 
+                year: 'numeric', month: 'short', day: 'numeric', 
+                hour: '2-digit', minute: '2-digit' 
+              })}</p>
+              <p>Status: <span class="status-badge status-${req.status.toLowerCase()}">${req.status}</span></p>
+            </div>
+            <div class="request-actions">
+              ${req.status === 'Pending' ? `
+                <button class="accept-btn" onclick="updateRequestStatus('${req.id}', 'Accepted')">
+                  ✅ Accept
+                </button>
+                <button class="reject-btn" onclick="updateRequestStatus('${req.id}', 'Rejected')">
+                  ❌ Reject
+                </button>
+              ` : ''}
+              ${req.status === 'Accepted' ? `
+                <button class="chat-btn" onclick="openChat('${req.student_id}', 'Student ${req.student_id}')" data-student-id="${req.student_id}">
+                  💬 Chat
+                  <span class="notification-badge" id="notif-${req.student_id}" style="display: none;">0</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+        
+        // Check for unread messages after rendering
+        setTimeout(checkUnreadMessages, 500);
+
+      } catch (err) {
+        console.error("Error loading requests:", err);
+        requestsContainer.innerHTML = '<p class="empty-state" style="color: #ff7a7a;">⚠️ Error loading requests. Please check if backend is running.</p>';
+      }
+    }
+
+    async function updateRequestStatus(requestId, status) {
+      try {
+        const resp = await fetch(`${window.location.origin}/connect/${requestId}/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: status })
+        });
+
+        const result = await resp.json();
+        console.log("Update status response:", resp.status, result);
+
+        if (resp.status === 200) {
+          alert(`✅ Request ${status.toLowerCase()} successfully!`);
+          loadConnectionRequests(); // Reload the list
+        } else {
+          alert(result.detail || "Failed to update request status.");
+        }
+      } catch (err) {
+        console.error("Error updating request status:", err);
+        alert("❌ Error updating request. Is backend running?");
+      }
+    }
+
+    function openChat(studentId, studentName) {
+      // Fetch actual student details
+      fetch(`${window.location.origin}/students/${studentId}`)
+        .then(res => res.json())
+        .then(student => {
+          localStorage.setItem("chat_student_id", student.id);
+          localStorage.setItem("chat_student_name", student.name);
+          window.location.href = "alumni_chat_new.html";
+        })
+        .catch(err => {
+          console.error('Error fetching student:', err);
+          localStorage.setItem("chat_student_id", studentId);
+          localStorage.setItem("chat_student_name", studentName || `Student ${studentId}`);
+          window.location.href = "alumni_chat_new.html";
+        });
+    }
+
+    function updateStats(total, accepted, pending) {
+      document.getElementById('totalRequests').textContent = total;
+      document.getElementById('acceptedCount').textContent = accepted;
+      document.getElementById('pendingCount').textContent = pending;
+    }
+
+    // Load requests on page load
+    loadConnectionRequests();
+
+    // Check for unread messages
+    async function checkUnreadMessages() {
+      try {
+        const resp = await fetch(`${window.location.origin}/connect/alumni/${alumniId}`);
+        const requests = await resp.json();
+        
+        const acceptedRequests = requests.filter(r => r.status === 'Accepted');
+        let totalUnread = 0;
+        
+        for (const req of acceptedRequests) {
+          try {
+            const chatResp = await fetch(`${window.location.origin}/chat/history/${req.student_id}/${alumniId}`);
+            if (!chatResp.ok) continue;
+            const messages = await chatResp.json();
+            
+            const unreadCount = messages.filter(m => m.sender_type === 'student' && !m.is_read).length;
+            totalUnread += unreadCount;
+            
+            const badge = document.getElementById(`notif-${req.student_id}`);
+            if (badge && unreadCount > 0) {
+              badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
+              badge.style.display = 'flex';
+            }
+          } catch (err) {
+            console.log(`No messages for student ${req.student_id}`);
+          }
+        }
+        
+        const headerBadge = document.getElementById('headerNotifBadge');
+        if (headerBadge && totalUnread > 0) {
+          headerBadge.textContent = totalUnread > 9 ? '9+' : totalUnread;
+          headerBadge.style.display = 'flex';
+        } else if (headerBadge) {
+          headerBadge.style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Error checking unread messages:', err);
+      }
+    }
+
+    // Check unread messages every 5 seconds
+    setInterval(checkUnreadMessages, 5000);
+    setTimeout(checkUnreadMessages, 2000);
+
+    // Auto-refresh connection requests every 10 seconds
+    setInterval(loadConnectionRequests, 10000);
+  </script>
+</body>
+</html>

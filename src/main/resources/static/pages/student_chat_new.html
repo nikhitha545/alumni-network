@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat | JNTUA CEK Alumni Network</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="..../styles.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0a0e1a;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 800px;
+      margin: 0 auto;
+      background: #1a1f2e;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    /* Header */
+    .chat-header {
+      background: linear-gradient(135deg, #2d3748, #1a202c);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-bottom: 1px solid #2d3748;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #e2e8f0;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .contact-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .contact-details h3 {
+      color: #e2e8f0;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .contact-details .status {
+      color: #a0aec0;
+      font-size: 12px;
+    }
+
+    /* Messages Area */
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #0f1419;
+      background-image: 
+        radial-gradient(circle at 25% 25%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 75% 75%, rgba(255, 119, 198, 0.1) 0%, transparent 50%);
+    }
+
+    .messages-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages-container::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .messages-container::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+
+    .message {
+      display: flex;
+      margin-bottom: 15px;
+      animation: messageSlide 0.3s ease-out;
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.sent {
+      justify-content: flex-end;
+    }
+
+    .message.received {
+      justify-content: flex-start;
+    }
+
+    .message-bubble {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message.sent .message-bubble {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.received .message-bubble {
+      background: #2d3748;
+      color: #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .message.received .message-time {
+      text-align: left;
+    }
+
+    .file-message {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+
+    .file-message img {
+      max-width: 200px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .file-message a {
+      color: #81e6d9;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Input Area */
+    .input-container {
+      background: #1a202c;
+      padding: 15px 20px;
+      border-top: 1px solid #2d3748;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .attach-btn {
+      background: none;
+      border: none;
+      color: #a0aec0;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 10px;
+      border-radius: 50%;
+      transition: all 0.2s;
+    }
+
+    .attach-btn:hover {
+      background: rgba(255,255,255,0.1);
+      color: #e2e8f0;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    .message-input {
+      width: 100%;
+      background: #2d3748;
+      border: none;
+      border-radius: 20px;
+      padding: 12px 50px 12px 16px;
+      color: #e2e8f0;
+      font-size: 14px;
+      resize: none;
+      max-height: 100px;
+      min-height: 44px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .message-input::placeholder {
+      color: #a0aec0;
+    }
+
+    .send-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .send-btn:hover {
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .send-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: white;
+    }
+
+    .empty-chat {
+      text-align: center;
+      color: #a0aec0;
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+
+    .typing-indicator {
+      display: none;
+      padding: 10px 16px;
+      background: #2d3748;
+      border-radius: 18px;
+      margin-bottom: 15px;
+      max-width: 70%;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #a0aec0;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typing {
+      0%, 80%, 100% {
+        transform: scale(0);
+        opacity: 0.5;
+      }
+      40% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .file-preview {
+      background: rgba(45, 55, 72, 0.9);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #81e6d9;
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .chat-container {
+        max-width: 100%;
+        height: 100vh;
+      }
+      
+      .message-bubble {
+        max-width: 85%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <!-- Header -->
+    <div class="chat-header">
+      <button class="back-btn" onclick="window.location.href='dashboard.html'">
+        ←
+      </button>
+      <div class="contact-info">
+        <div class="avatar" id="contactAvatar">A</div>
+        <div class="contact-details">
+          <h3 id="contactName">Loading...</h3>
+          <div class="status" id="unreadStatus">Alumni</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-container" id="messagesContainer">
+      <div class="empty-chat">
+        <div style="font-size: 48px; margin-bottom: 16px;">💬</div>
+        <div>Start your conversation with your alumni mentor!</div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-container">
+      <input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;">
+      <button class="attach-btn" onclick="document.getElementById('fileInput').click()">
+        📎
+      </button>
+      <div class="input-wrapper">
+        <div class="file-preview" id="filePreview"></div>
+        <textarea 
+          id="messageInput" 
+          class="message-input" 
+          placeholder="Type a message..."
+          rows="1"
+        ></textarea>
+        <button class="send-btn" id="sendBtn">
+          <svg viewBox="0 0 24 24">
+            <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const studentId = localStorage.getItem("student_id");
+    const alumniId = localStorage.getItem("chat_alumni_id");
+    const alumniName = localStorage.getItem("chat_alumni_name");
+
+    if (!studentId || !alumniId) {
+      alert("Missing chat information. Please go back and try again.");
+      window.location.href = "dashboard.html";
+    }
+
+    let studentDetails = null;
+    let alumniDetails = null;
+    let selectedFile = null;
+
+    const messagesContainer = document.getElementById("messagesContainer");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const fileInput = document.getElementById("fileInput");
+    const filePreview = document.getElementById("filePreview");
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+    });
+
+    // Send on Enter
+    messageInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // File selection
+    fileInput.addEventListener('change', function(e) {
+      if (e.target.files.length > 0) {
+        selectedFile = e.target.files[0];
+        filePreview.textContent = `📎 ${selectedFile.name}`;
+        filePreview.style.display = 'block';
+      }
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    // Load user details
+    async function loadUserDetails() {
+      try {
+        const [alumniResp, studentResp] = await Promise.all([
+          fetch(`/chat/user/details?userId=${alumniId}&userType=alumni`),
+          fetch(`/chat/user/details?userId=${studentId}&userType=student`)
+        ]);
+
+        alumniDetails = await alumniResp.json();
+        studentDetails = await studentResp.json();
+
+        // Update header
+        document.getElementById("contactName").textContent = alumniDetails.name;
+        const avatar = document.getElementById("contactAvatar");
+        if (alumniDetails.profile_pic) {
+          avatar.innerHTML = `<img src="${alumniDetails.profile_pic}" alt="${alumniDetails.name}">`;
+        } else {
+          avatar.textContent = alumniDetails.name.charAt(0).toUpperCase();
+        }
+      } catch (err) {
+        console.error("Error loading user details:", err);
+      }
+    }
+
+    let lastMessageCount = 0;
+    let lastMessageId = null;
+    let isInitialLoad = true;
+
+    // Load chat history
+    async function loadChatHistory() {
+      try {
+        const response = await fetch(
+          `/chat/real/history?user1Id=${studentId}&user1Type=student&user2Id=${alumniId}&user2Type=alumni`
+        );
+
+        if (!response.ok) throw new Error('Failed to load chat history');
+
+        const messages = await response.json();
+
+        if (messages.length === 0) {
+          messagesContainer.innerHTML = `
+            <div class="empty-chat">
+              <div style="font-size: 48px; margin-bottom: 16px;">💬</div>
+              <div>Start your conversation with ${alumniDetails?.name || 'your alumni mentor'}!</div>
+            </div>
+          `;
+          return;
+        }
+
+        // Check if there are new messages
+        const hasNewMessages = messages.length !== lastMessageCount || 
+                              (messages.length > 0 && messages[messages.length - 1].id !== lastMessageId);
+
+        if (hasNewMessages || isInitialLoad) {
+          displayMessages(messages);
+          if (!isInitialLoad) {
+            scrollToBottom();
+          }
+          lastMessageCount = messages.length;
+          lastMessageId = messages.length > 0 ? messages[messages.length - 1].id : null;
+          isInitialLoad = false;
+        }
+
+      } catch (err) {
+        console.error("Error loading chat history:", err);
+        if (isInitialLoad) {
+          messagesContainer.innerHTML = `
+            <div class="empty-chat">
+              <div style="color: #f56565;">⚠️ Error loading chat history</div>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function displayMessages(messages) {
+      messagesContainer.innerHTML = messages.map(msg => {
+        const isFromStudent = msg.senderType === 'student' || msg.sender_type === 'student';
+        const messageClass = isFromStudent ? 'sent' : 'received';
+        const time = new Date(msg.createdAt || msg.created_at).toLocaleTimeString('en-US', { 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        });
+
+        // Read status indicator
+        let readStatus = '';
+        if (isFromStudent) {
+          readStatus = `<span class="read-status" style="font-size: 10px; opacity: 0.6; margin-left: 5px;">${
+            msg.isRead ? '✓✓' : '✓'
+          }</span>`;
+        }
+
+        let contentHtml = '';
+        if (msg.fileUrl || msg.file_url) {
+          const fileUrl = msg.fileUrl || msg.file_url;
+          const fileType = msg.fileType || msg.file_type;
+          const fileName = msg.fileName || msg.file_name;
+          
+          if (fileType && fileType.startsWith('image/')) {
+            contentHtml = `
+              <div class="file-message">
+                <img src="${fileUrl}" onclick="window.open('${fileUrl}')" alt="Image">
+              </div>
+            `;
+          } else {
+            contentHtml = `
+              <div class="file-message">
+                <a href="${fileUrl}" download="${fileName}">
+                  📄 ${fileName || 'Download file'}
+                </a>
+              </div>
+            `;
+          }
+        }
+        
+        if (msg.content && msg.content !== '[File]') {
+          contentHtml += `<div>${escapeHtml(msg.content)}</div>`;
+        }
+
+        return `
+          <div class="message ${messageClass}">
+            <div class="message-bubble">
+              ${contentHtml}
+              <div class="message-time">${time}${readStatus}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function sendMessage() {
+      const message = messageInput.value.trim();
+      if (!message && !selectedFile) return;
+
+      sendBtn.disabled = true;
+
+      try {
+        const formData = new FormData();
+        formData.append('sender_id', studentId);
+        formData.append('receiver_id', alumniId);
+        formData.append('sender_type', 'student');
+        
+        if (message) {
+          formData.append('message', message);
+        }
+        
+        if (selectedFile) {
+          formData.append('file', selectedFile);
+        }
+
+        const response = await fetch('/chat/send', {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) throw new Error('Failed to send message');
+
+        // Clear input
+        messageInput.value = "";
+        messageInput.style.height = 'auto';
+        selectedFile = null;
+        fileInput.value = "";
+        filePreview.style.display = 'none';
+        
+        // Reload messages
+        lastMessageCount = 0; // Reset to force refresh
+        lastMessageId = null;
+        await loadChatHistory();
+
+      } catch (err) {
+        console.error("Error sending message:", err);
+        alert("Failed to send message. Please try again.");
+      } finally {
+        sendBtn.disabled = false;
+        messageInput.focus();
+      }
+    }
+
+    function scrollToBottom() {
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Check for unread messages and update status
+    async function updateUnreadStatus() {
+      try {
+        const response = await fetch(`/chat/unread/${studentId}?userType=student&fromUserId=${alumniId}`);
+        const data = await response.json();
+        
+        const statusElement = document.getElementById('unreadStatus');
+        if (data.unread_count > 0) {
+          statusElement.textContent = `${data.unread_count} unread message${data.unread_count > 1 ? 's' : ''}`;
+          statusElement.style.color = '#ff7a7a';
+        } else {
+          statusElement.textContent = 'Alumni';
+          statusElement.style.color = '#a0aec0';
+        }
+      } catch (err) {
+        console.log('Could not check unread messages');
+      }
+    }
+
+    // Mark messages as read when chat is opened
+    async function markMessagesAsRead() {
+      try {
+        await fetch(`/chat/mark-read/${alumniId}/${studentId}?userType=student`, {
+          method: 'POST'
+        });
+        updateUnreadStatus();
+      } catch (err) {
+        console.log('Could not mark messages as read');
+      }
+    }
+    // Initialize
+    (async () => {
+      await loadUserDetails();
+      await loadChatHistory();
+      await markMessagesAsRead();
+      
+      // Scroll to bottom after initial load
+      setTimeout(scrollToBottom, 100);
+      
+      // Set up periodic updates with reduced frequency
+      setInterval(() => {
+        loadChatHistory();
+        updateUnreadStatus();
+      }, 3000); // Reduced to 3 seconds
+    })();
+  </script>
+</body>
+</html>

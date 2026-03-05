@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login | SREC Student Alumni Interaction</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="../styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: radial-gradient(circle at top left, #0d1225, #05060b);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Poppins", sans-serif;
+    }
+    .auth-container {
+      max-width: 450px;
+      width: 100%;
+      padding: 20px;
+    }
+    .auth-card {
+      background: rgba(10, 12, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 3rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    .auth-card h2 {
+      text-align: center;
+      margin-bottom: 0.5rem;
+      font-size: 2rem;
+      color: #f5f5ff;
+    }
+    .auth-card p {
+      text-align: center;
+      color: #d6d6ff;
+      margin-bottom: 2rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #d6d6ff;
+    }
+    input {
+      width: 100%;
+      padding: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(15, 20, 40, 0.8);
+      color: #f5f5ff;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #ffcc70;
+      box-shadow: 0 0 0 3px rgba(255, 204, 112, 0.1);
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 1.1rem;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff7a7a, #ffcc70);
+      color: #111;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 122, 122, 0.4);
+    }
+    .error-msg {
+      color: #ff7a7a;
+      text-align: center;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+    .back-link {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .back-link a {
+      color: #ffcc70;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>🔐 Admin Login</h2>
+      <p>Principal / HOD Access</p>
+      
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="admin@college.edu">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="Enter your password">
+        </div>
+        
+        <button type="submit" class="primary-btn">Login</button>
+        <p id="errorMsg" class="error-msg"></p>
+      </form>
+      
+      <div class="back-link">
+        <a href="/">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const errorMsg = document.getElementById("errorMsg");
+      
+      try {
+        const response = await fetch("/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+        
+        if (response.ok) {
+          const admin = await response.json();
+          localStorage.setItem("admin_id", admin.id);
+          localStorage.setItem("admin_name", admin.name);
+          localStorage.setItem("admin_role", admin.role);
+          localStorage.setItem("admin_email", admin.email);
+          
+          window.location.href = "/pages/admin_dashboard.html";
+        } else {
+          errorMsg.textContent = "Invalid credentials";
+        }
+      } catch (err) {
+        errorMsg.textContent = "Error connecting to server";
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
