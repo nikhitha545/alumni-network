@@ -1,0 +1,10 @@
+{
+  "name": "alumni-network",
+  "version": "1.0.0",
+  "description": "JNTUA CEK Alumni Network",
+  "scripts": {
+    "build": "echo 'Static files ready for deployment'"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
