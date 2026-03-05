@@ -19,8 +19,8 @@ COPY src ./src
 # Build the application
 RUN mvn clean package -DskipTests
 
-# Expose port 3000 (Vercel requirement)
-EXPOSE 3000
+# Expose port 7860
+EXPOSE 7860
 
 # Run the application
 CMD ["java", "-jar", "target/alumni-network-1.0.0.jar"]
